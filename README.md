@@ -1,72 +1,63 @@
-# PasteShared — Acesso Remoto às Pastas do PC
+# PasteShared — Acesso Remoto Seguro e Leve às Pastas do PC
 
-O **PasteShared** permite acessar pastas, documentos, vídeos, áudios e arquivos do seu computador diretamente pelo celular Android de qualquer lugar **sem espelhamento de tela**, com interface nativa leve e foco em **segurança ponta a ponta**.
-
-O projeto neste repositório possui dois módulos:
-1. **`pc-agent/`** — Aplicativo nativo para **Windows e Linux** em **Rust** ('pasteshared`), com janela própria e ícone na bandeja do sistema.
-2. **`android-app/`** — Aplicativo **Android nativo em Kotlin** (Jetpack Compose + Media3 + OkHttp + Android Keystore + Biometria), com reprodutor de vídeo/áudio e leitor de documentos integrados.
+O **PasteShared (`v0.3.0`)** permite acessar pastas, documentos, vídeos, áudios e arquivos do seu computador pelo celular Android de qualquer lugar (inclusive fora da rede local), **sem espelhamento de tela**, com janela nativa no computador e foco em **segurança criptográfica moderna**.
 
 ---
 
-## Principais Recursos
+## Downloads (Instaladores e Versões Compactadas)
 
-### No Computador
-- **Aplicativo nativo independente:** abre janela própria via WebView nativa do sistema (`WebView2` no Windows / `WebKitGTK` no Linux).
-- **Conexões seguras multi-modo:**
-  . **Tailscale (Recomendado):** pareamento em segundos com código curto `T-XXXX-XXXX-XXXX` e prova criptográfica HMAC-SHA256, funcionando em qualquer Wi-Fi, 4G ou 5G sem abrir portas no roteador.
-  . **Túnel Cloudflare (`cloudflared` — Sem VPN no celular):** inicia um túnel HTTPS temporário em 1 clique diretamente pelo painel.
-  . **Wi-Fi Local (LAN):** conexão direta na rede local via código curto tendo a velocidade máxima do roteador.
-  . **IP / DDNS Direto:** compatível com domínio próprio, Certificate Pinning.
-- **Controle remoto de energia (opcional):** interruptor nas configurações do PC para permitir ou bloquear que o celular envie comandos de **Suspender**, **Hibernar** ou **Desligar** o computador (desativado por padrão).
-- **Isolamento rígido de pastas (Path Jail):** apenas pastas explicitamente adicionadas por você ficam acessíveis; travessias, nomes reservados e symlinks fora da raiz são bloqueados. Upload, criação de pastas, renomeação e exclusão começam desativados por padrão.
+Baixe sempre a última versão diretamente na aba [**Releases do GitHub**](https://github.com/Gartuja/PasteShared/releases/latest):
+
+| Plataforma | Instalador | Versão Compactada | Observações |
+| :--- | :--- | :--- | :--- |
+| **Windows (64-bit)** | [`PasteShared-Setup-v0.3.0.exe`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Setup-v0.3.0.exe) | [`PasteShared-Windows-Portable-v0.3.0.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Windows-Portable-v0.3.0.zip) | Já inclui `pasteshared.exe` e **`WebView2Loader.dll`**. Sem janela preta e sem abrir navegador externo. |
+| **Android** | [`PasteShared-release.apk`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-release.apk) | [`PasteShared-Android-v0.3.0.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Android-v0.3.0.zip) | APK otimizado e assinado, com player de vídeo/áudio/PDF integrado e janela flutuante. |
+| **Linux (x86_64)** | — | [`PasteShared-Linux-v0.3.0.tar.gz`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Linux-v0.3.0.tar.gz) | Contém código-fonte e o instalador automático `./scripts/install-linux.sh` (desktop, bandeja e autostart). |
+
+---
+
+## Segurança Reforçada (`v0.3.0`)
+
+Para impedir interceptação, downgrade criptográfico e sequestro/reprodução de sessões durante transferências e leituras de arquivos:
+
+- **TLS 1.3 Estrito (Zero TLS 1.2 e Zero AES-128 / P-256):**
+  - Somente protocolo **TLS 1.3** habilitado no servidor e no aplicativo Android.
+  - Apenas suítes AEAD de **256 bits**: `TLS_AES_256_GCM_SHA384` e `TLS_CHACHA20_POLY1305_SHA256`.
+  - Troca de chaves **X25519** / **P-384** e certificado **ECDSA P-384 (`secp384r1` / SHA-384)** com **Certificate Pinning SHA-256** no Android.
+- **Pareamento com Acordo de Chaves X25519 + HKDF-SHA256:**
+  - Durante o pareamento, PC e celular negociam uma chave de assinatura HMAC de 256 bits via **ECDH X25519 efêmero** — essa chave nunca trafega pela rede.
+  - Protegido por código de uso único (com prova HMAC mútua no modo Tailscale/Wi-Fi) + PIN opcional com hash **Argon2id**.
+- **Assinatura Anti-Replay em Todas as Requisições e Streams:**
+  - Toda listagem, download, streaming de vídeo/áudio (`Range`), upload e comando de energia exige cabeçalhos únicos assinados (`X-PasteShared-Ts`, `X-PasteShared-Nonce`, `X-PasteShared-Sig`) validados com janela temporal e bloqueio de replay no servidor.
+- **Path Jail Estrito:**
+  - Apenas pastas autorizadas ficam visíveis; travessias (`..`), symlinks externos e nomes reservados são bloqueados. Upload, criação de pastas, renomeação, exclusão e comandos de energia começam **desativados** por padrão.
+
+---
+
+## Recursos Principais
+
+### No Computador (Windows e Linux)
+- **Janela nativa independente + Bandeja do sistema:** sem janela de terminal preto e sem depender de abas do navegador externo.
+- **Ligar junto com o sistema:** opção integrada no painel para iniciar minimizado na bandeja junto com o Windows ou Linux (`--minimized`).
+- **4 modos de conexão segura:** **Tailscale** (recomendado, código `T-XXXX-XXXX-XXXX` em qualquer internet), **Túnel Cloudflare** (sem VPN no celular), **Wi-Fi Local** e **IP / DDNS Direto**.
+- **Comandos de energia pelo celular (opcional):** habilite no painel do PC para **Suspender**, **Hibernar** ou **Desligar** remotamente.
+- **Auto-atualizador:** botão **Buscar Atualizações** no painel que baixa a nova release do GitHub (atualizando inclusive `WebView2Loader.dll`).
 
 ### No Celular Android (`PasteShared`)
-- **Player e leitor integrados no próprio app:**
-  - **Vídeos** (`.mp4`, `.mkv`, `.mov`, `.webm`, etc.) e **Áudios** (`.mp3`, `.wav`, `.flac`, `.ogg`, `.m4a`) reproduzidos diretamente por streaming HTTPS/TLS com suporte a HTTP `Range` (avançar/retroceder sem baixar tudo antes), usando Jetpack Media3 (`ExoPlayer`).
-  - **Documentos PDF** renderizados página a página dentro do app via `PdfRenderer`.
-  - **Imagens** com zoom/pan e **textos/códigos** visualizados instantaneamente.
-- **Controle remoto de energia do PC:** quando habilitado no computador, exibe botões de **Suspender**, **Hibernar** e **Desligar** com confirmação dupla no topo da tela de arquivos.
-- **Atualizador integrado:** botão no painel principal para buscar novas versões diretamente das **Do GitHub**
-- **Segurança Android:**
-  - TLS obrigatório com **Certificate Pinning SHA-256**.
-  - Tokens e chaves protegidos no **Android Keystore (AES-256-GCM)**.
-  - Bloqueio opcional por **biometria** e proteção de tela.
+- **Janela flutuante ativa:** exibe o estado em tempo real (**ativo no Android**, **recebendo arquivo**, **passando arquivo** ou **transmitindo mídia** com progresso em %) dentro do app e opcionalmente sobreposto a outros aplicativos.
+- **Mídia e documentos dentro do app:** reprodutor de vídeo e áudio em streaming (Media3 ExoPlayer), leitor de PDF nativo (`PdfRenderer`), visualizador de imagens com zoom e leitor de texto/código.
+- **Auto-atualizador integrado:** busca novas releases no GitHub, baixa o APK oficial e inicia a atualização diretamente pelo app.
+- **Biometria e `FLAG_SECURE`:** armazenamento cifrado no **Android Keystore (AES-256-GCM)** com proteção opcional contra capturas de tela.
 
 ---
 
-## Downloads Prontos (Executável e APK)
+## Instalação no Linux
 
-Os binários pré-compilados estão disponíveis diretamente neste repositório e nas [Releases do GitHub](https://github.com/Gartuja/DockShared/releases):
-
-- **Windows (PC):** [`pc-agent/dist/pasteshared.exe`](pc-agent/dist/pasteshared.exe)
-- **Android (APK/Release):** [`android-app/dist/PasteShared-release.apk`](android-app/dist/PasteShared-release.apk)
----
-
-## Como Usar (Passo a Passo Rápido)
-
-1. **No PC (Windows):**
-   - Execute [`pc-agent/dist/pasteshared.exe`](pc-agent/dist/pasteshared.exe).
-   - Adicione as pastas que deseja compartilhar com o celular e ajuste as permissões desejadas (como upload ou controle de energia).
-   - Copie o código exibido no painel (ex: `T-XXXX-XXXX-XXXX`) ou use o QR Code / aba Cloudflare / Wi-Fi Local.
-2. **No Android:**
-   - Instale [`android-app/dist/PasteShared-release.apk`](android-app/dist/PasteShared-release.apk).
-   - Toque em **Adicionar PC**, digite o código do computador e toque em **Conectar e Parear**.
-   - Navegue pelas pastas, assista vídeos, ouça músicas, leia PDFs, envie arquivos ou baixe pastas compactadas em `.zip`.
-
----
-
-### Android (`android-app/`)
-Requer **JDK 17+** e **Android SDK 35** (ou **Android Studio**):
-```powershell
-cd android-app
-.\gradlew.bat testDebugUnitTest assembleDebug assembleRelease
+Extraia o pacote Linux e execute o instalador incluído:
+```bash
+tar -xzf PasteShared-Linux-v0.3.0.tar.gz
+cd PasteShared-Linux
+chmod +x scripts/build-linux.sh scripts/install-linux.sh
+./scripts/install-linux.sh
 ```
-
----
-
-## Arquitetura de Segurança Resumida
-
-- **TLS ECDSA P-256 + Pinning:** tráfego exclusivamente HTTPS com verificação SHA-256 do certificado do computador.
-- **Pareamento autenticado:** desafio HMAC-SHA256 com código de uso único + PIN opcional com hash **Argon2id**.
-- **Tokens revogáveis:** cada celular recebe um token único; um dispositivo perdido pode ser revogado em 1 clique no PC sem afetar outros celulares.
-- **Limite de tentativas:** bloqueio automático progressivo após falhas consecutivas de autenticação.
+O script instala as dependências de interface (`GTK3` / `WebKitGTK` / `AppIndicator` quando necessário), compila o binário nativo em `~/.local/bin/pasteshared`, cria o atalho e o ícone no menu de aplicativos e oferece a opção de ligar junto com o sistema.
