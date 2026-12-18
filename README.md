@@ -1,6 +1,6 @@
 # PasteShared — Acesso Remoto Seguro e Leve às Pastas do PC
 
-O **PasteShared (`v0.3.2`)** permite acessar pastas, documentos, vídeos, áudios e arquivos do seu computador pelo celular Android de qualquer lugar (inclusive fora da rede local), **sem espelhamento de tela**, com janela nativa no computador e foco em **segurança criptográfica moderna**.
+O **PasteShared** permite acessar pastas, documentos, vídeos, áudios e arquivos do seu computador pelo celular Android de qualquer lugar (inclusive fora da rede local), **sem espelhamento de tela**, com janela nativa no computador e foco em **segurança criptográfica moderna**.
 
 ---
 
@@ -42,8 +42,8 @@ Baixe sempre a última versão diretamente na aba [**Releases do GitHub**](https
 - **Comandos de energia pelo celular (opcional):** habilite no painel do PC para **Suspender**, **Hibernar** ou **Desligar** remotamente.
 - **Auto-atualizador:** botão **Buscar Atualizações** no painel que baixa a nova release do GitHub (atualizando inclusive `WebView2Loader.dll`).
 
-### No Celular Android (`PasteShared`)
-- **Notificação persistente de status ativo:** exibe na barra e na tela de bloqueio (no mesmo estilo do Tailscale) o status **Ativo no Android**, **Conectado ao PC**, **Recebendo arquivo** ou **Passando arquivo** com progresso e botão rápido para **Desconectar**.
+### No Celular Android 
+- **Notificação persistente de status ativo:** exibe na barra e na tela de bloqueio o status **Ativo no Android**, **Conectado ao PC**, **Recebendo arquivo** ou **Passando arquivo** com progresso e botão rápido para **Desconectar**.
 - **Mídia e documentos dentro do app:** reprodutor de vídeo e áudio em streaming (Media3 ExoPlayer), leitor de PDF nativo (`PdfRenderer`), visualizador de imagens com zoom e leitor de texto/código.
 - **Auto-atualizador integrado:** busca novas releases no GitHub, baixa o APK oficial e inicia a atualização diretamente pelo app.
 - **Biometria e `FLAG_SECURE`:** armazenamento cifrado no **Android Keystore (AES-256-GCM)** com proteção opcional contra capturas de tela.
