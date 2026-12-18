@@ -10,13 +10,13 @@ O projeto neste repositório possui dois módulos:
 
 ## Principais Recursos
 
-### No Computador (`pasteshared.exe` / `pasteshared`)
+### No Computador
 - **Aplicativo nativo independente:** abre janela própria via WebView nativa do sistema (`WebView2` no Windows / `WebKitGTK` no Linux).
 - **Conexões seguras multi-modo:**
-  1. **Tailscale (Recomendado):** pareamento em segundos com código curto `T-XXXX-XXXX-XXXX` e prova criptográfica HMAC-SHA256, funcionando em qualquer Wi-Fi, 4G ou 5G sem abrir portas no roteador.
-  2. **Túnel Cloudflare (`cloudflared` — Sem VPN no celular):** inicia um túnel HTTPS temporário em 1 clique diretamente pelo painel.
-  3. **Wi-Fi Local (LAN):** conexão direta na rede local via código curto tendo a velocidade máxima do roteador.
-  4. **IP / DDNS Direto:** compatível com domínio próprio, Certificate Pinning.
+  . **Tailscale (Recomendado):** pareamento em segundos com código curto `T-XXXX-XXXX-XXXX` e prova criptográfica HMAC-SHA256, funcionando em qualquer Wi-Fi, 4G ou 5G sem abrir portas no roteador.
+  . **Túnel Cloudflare (`cloudflared` — Sem VPN no celular):** inicia um túnel HTTPS temporário em 1 clique diretamente pelo painel.
+  . **Wi-Fi Local (LAN):** conexão direta na rede local via código curto tendo a velocidade máxima do roteador.
+  . **IP / DDNS Direto:** compatível com domínio próprio, Certificate Pinning.
 - **Controle remoto de energia (opcional):** interruptor nas configurações do PC para permitir ou bloquear que o celular envie comandos de **Suspender**, **Hibernar** ou **Desligar** o computador (desativado por padrão).
 - **Isolamento rígido de pastas (Path Jail):** apenas pastas explicitamente adicionadas por você ficam acessíveis; travessias, nomes reservados e symlinks fora da raiz são bloqueados. Upload, criação de pastas, renomeação e exclusão começam desativados por padrão.
 
