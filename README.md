@@ -10,17 +10,16 @@ Baixe sempre a última versão diretamente na aba [**Releases do GitHub**](https
 
 | Plataforma | Instalador | Versão Compactada | Observações |
 | :--- | :--- | :--- | :--- |
-| **Windows (64-bit)** | [`PasteShared-Setup-v0.3.0.exe`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Setup-v0.3.0.exe) | [`PasteShared-Windows-Portable-v0.3.0.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Windows-Portable-v0.3.0.zip) | Já inclui `pasteshared.exe` e **`WebView2Loader.dll`**. Sem janela preta e sem abrir navegador externo. |
+| **Windows (64-bit)** | [`PasteShared-Setup-v0.3.0.exe`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Setup-v0.3.0.exe) | [`PasteShared-Windows-Portable-v0.3.0.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Windows-Portable-v0.3.0.zip) | Já inclui `pasteshared.exe` e **`WebView2Loader.dll`** |
 | **Android** | [`PasteShared-release.apk`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-release.apk) | [`PasteShared-Android-v0.3.0.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Android-v0.3.0.zip) | APK otimizado e assinado, com player de vídeo/áudio/PDF integrado e janela flutuante. |
 | **Linux (x86_64)** | — | [`PasteShared-Linux-v0.3.0.tar.gz`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Linux-v0.3.0.tar.gz) | Contém código-fonte e o instalador automático `./scripts/install-linux.sh` (desktop, bandeja e autostart). |
 
 ---
 
-## Segurança Reforçada (`v0.3.0`)
+## Segurança Reforçada:
 
-Para impedir interceptação, downgrade criptográfico e sequestro/reprodução de sessões durante transferências e leituras de arquivos:
 
-- **TLS 1.3 Estrito (Zero TLS 1.2 e Zero AES-128 / P-256):**
+- **TLS 1.3 Estrito:**
   - Somente protocolo **TLS 1.3** habilitado no servidor e no aplicativo Android.
   - Apenas suítes AEAD de **256 bits**: `TLS_AES_256_GCM_SHA384` e `TLS_CHACHA20_POLY1305_SHA256`.
   - Troca de chaves **X25519** / **P-384** e certificado **ECDSA P-384 (`secp384r1` / SHA-384)** com **Certificate Pinning SHA-256** no Android.
@@ -28,9 +27,9 @@ Para impedir interceptação, downgrade criptográfico e sequestro/reprodução 
   - Durante o pareamento, PC e celular negociam uma chave de assinatura HMAC de 256 bits via **ECDH X25519 efêmero** — essa chave nunca trafega pela rede.
   - Protegido por código de uso único (com prova HMAC mútua no modo Tailscale/Wi-Fi) + PIN opcional com hash **Argon2id**.
 - **Assinatura Anti-Replay em Todas as Requisições e Streams:**
-  - Toda listagem, download, streaming de vídeo/áudio (`Range`), upload e comando de energia exige cabeçalhos únicos assinados (`X-PasteShared-Ts`, `X-PasteShared-Nonce`, `X-PasteShared-Sig`) validados com janela temporal e bloqueio de replay no servidor.
+  - Toda listagem, download, streaming de vídeo/áudio, upload e comando de energia exige cabeçalhos únicos assinados (`X-PasteShared-Ts`, `X-PasteShared-Nonce`, `X-PasteShared-Sig`) validados com janela temporal e bloqueio de replay no servidor.
 - **Path Jail Estrito:**
-  - Apenas pastas autorizadas ficam visíveis; travessias (`..`), symlinks externos e nomes reservados são bloqueados. Upload, criação de pastas, renomeação, exclusão e comandos de energia começam **desativados** por padrão.
+  - Apenas pastas autorizadas ficam visíveis; travessias, symlinks externos e nomes reservados são bloqueados. Upload, criação de pastas, renomeação, exclusão e comandos de energia começam **desativados** por padrão.
 
 ---
 
