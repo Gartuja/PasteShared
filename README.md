@@ -1,6 +1,6 @@
 # PasteShared — Acesso Remoto Seguro e Leve às Pastas do PC
 
-O **PasteShared** permite acessar pastas, documentos, vídeos, áudios e arquivos do seu computador pelo celular Android de qualquer lugar (inclusive fora da rede local), **sem espelhamento de tela**, com janela nativa no computador e foco em **segurança criptográfica moderna**.
+O **PasteShared (`v0.3.2`)** permite acessar pastas, documentos, vídeos, áudios e arquivos do seu computador pelo celular Android de qualquer lugar (inclusive fora da rede local), **sem espelhamento de tela**, com janela nativa no computador e foco em **segurança criptográfica moderna**.
 
 ---
 
@@ -10,9 +10,9 @@ Baixe sempre a última versão diretamente na aba [**Releases do GitHub**](https
 
 | Plataforma | Instalador | Versão Compactada | Observações |
 | :--- | :--- | :--- | :--- |
-| **Windows (64-bit)** | [`PasteShared-Setup-v0.3.1.exe`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Setup-v0.3.1.exe) | [`PasteShared-Windows-Portable-v0.3.1.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Windows-Portable-v0.3.1.zip) | Já inclui `pasteshared.exe` e **`WebView2Loader.dll`** |
-| **Android** | [`PasteShared-release.apk`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-release.apk) | [`PasteShared-Android-v0.3.1.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Android-v0.3.1.zip) | APK otimizado e assinado, com player de vídeo/áudio/PDF integrado e notificação persistente na barra/tela de bloqueio. |
-| **Linux (x86_64)** | — | [`PasteShared-Linux-v0.3.1.tar.gz`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Linux-v0.3.1.tar.gz) | Contém código-fonte e o instalador automático `./scripts/install-linux.sh` (desktop, bandeja e autostart). |
+| **Windows (64-bit)** | [`PasteShared-Setup-v0.3.2.exe`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Setup-v0.3.2.exe) | [`PasteShared-Windows-Portable-v0.3.2.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Windows-Portable-v0.3.2.zip) | Já inclui `pasteshared.exe` e **`WebView2Loader.dll`** |
+| **Android** | [`PasteShared-release.apk`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-release.apk) | [`PasteShared-Android-v0.3.2.zip`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Android-v0.3.2.zip) | APK otimizado e assinado, com player de vídeo/áudio/PDF integrado e notificação persistente na barra/tela de bloqueio. |
+| **Linux (x86_64)** | — | [`PasteShared-Linux-v0.3.2.tar.gz`](https://github.com/Gartuja/PasteShared/releases/latest/download/PasteShared-Linux-v0.3.2.tar.gz) | Contém código-fonte e o instalador automático `./scripts/install-linux.sh` (desktop, bandeja e autostart). |
 
 ---
 
@@ -43,7 +43,7 @@ Baixe sempre a última versão diretamente na aba [**Releases do GitHub**](https
 - **Auto-atualizador:** botão **Buscar Atualizações** no painel que baixa a nova release do GitHub (atualizando inclusive `WebView2Loader.dll`).
 
 ### No Celular Android (`PasteShared`)
-- **Notificação de status ativo:** exibe na barra e na tela de bloqueio o status **Ativo no Android**, **Conectado ao PC**, **Recebendo arquivo** ou **Passando arquivo** com progresso e botão rápido para **Desconectar**.
+- **Notificação persistente de status ativo:** exibe na barra e na tela de bloqueio (no mesmo estilo do Tailscale) o status **Ativo no Android**, **Conectado ao PC**, **Recebendo arquivo** ou **Passando arquivo** com progresso e botão rápido para **Desconectar**.
 - **Mídia e documentos dentro do app:** reprodutor de vídeo e áudio em streaming (Media3 ExoPlayer), leitor de PDF nativo (`PdfRenderer`), visualizador de imagens com zoom e leitor de texto/código.
 - **Auto-atualizador integrado:** busca novas releases no GitHub, baixa o APK oficial e inicia a atualização diretamente pelo app.
 - **Biometria e `FLAG_SECURE`:** armazenamento cifrado no **Android Keystore (AES-256-GCM)** com proteção opcional contra capturas de tela.
@@ -54,7 +54,7 @@ Baixe sempre a última versão diretamente na aba [**Releases do GitHub**](https
 
 Extraia o pacote Linux e execute o instalador incluído:
 ```bash
-tar -xzf PasteShared-Linux-v0.3.1.tar.gz
+tar -xzf PasteShared-Linux-v0.3.2.tar.gz
 cd PasteShared-Linux
 chmod +x scripts/build-linux.sh scripts/install-linux.sh
 ./scripts/install-linux.sh
