@@ -1,0 +1,19 @@
+# Rust / Cargo build outputs (keep pc-agent/dist/pasteshared.exe tracked)
+pc-agent/target/
+pc-agent/dist/*.pdb
+pc-agent/dist/*.lib
+pc-agent/dist/*.exp
+
+# Android / Gradle build caches & local config (keep android-app/dist/*.apk tracked)
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/.idea/
+android-app/local.properties
+*.iml
+*.apk.idsig
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini

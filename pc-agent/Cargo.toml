@@ -1,0 +1,65 @@
+[package]
+name = "pasteshared"
+version = "0.2.0"
+edition = "2021"
+description = "PasteShared — Lightweight, secure cross-platform remote file server & desktop app (Windows & Linux)"
+
+[[bin]]
+name = "pasteshared"
+path = "src/main.rs"
+
+[features]
+default = ["desktop-gui"]
+desktop-gui = ["dep:tao", "dep:wry", "dep:tray-icon", "dep:rfd"]
+
+[dependencies]
+anyhow = "1.0"
+argon2 = "0.5"
+axum = { version = "0.8", features = ["multipart"] }
+base64 = "0.22"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+dirs = "5.0"
+futures-util = "0.3"
+http = "1"
+http-range = "0.1"
+hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "service"] }
+mime_guess = "2.0"
+qrcode = "0.14"
+rand = "0.8"
+rcgen = "0.13"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+rfd = { version = "0.17", optional = true }
+rpassword = "7.3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "logging", "std", "tls12"] }
+rustls-pki-types = "1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+subtle = "2.6"
+tao = { version = "0.38", optional = true }
+tempfile = "3.14"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "io-util", "signal", "process", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging", "tls12"] }
+tokio-util = { version = "0.7", features = ["io"] }
+toml = "0.8"
+tower = "0.5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tray-icon = { version = "0.27", optional = true }
+uuid = { version = "1", features = ["v4"] }
+walkdir = "2.5"
+wry = { version = "0.58", optional = true }
+zeroize = "1.8"
+zip = { version = "2.6", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PasteShared — Painel do Computador</title>
+<style>
+  :root {
+    --bg: #090e1a;
+    --surface: #111827;
+    --surface-2: #172033;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-soft: rgba(59, 130, 246, 0.14);
+    --cyan: #38bdf8;
+    --ok: #10b981;
+    --ok-soft: rgba(16, 185, 129, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --err: #ef4444;
+    --err-soft: rgba(239, 68, 68, 0.14);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top right, #14223d 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 20px 36px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    display: grid; place-items: center;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .brand small { color: var(--muted); font-size: 12px; display: block; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .pill.ok { background: var(--ok-soft); color: #34d399; }
+  .pill.warn { background: var(--warn-soft); color: #fbbf24; }
+  .pill.muted { background: var(--surface-2); color: var(--muted); }
+  .pill.err { background: var(--err-soft); color: #f87171; }
+  button {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: 0.15s ease; white-space: nowrap;
+  }
+  button:hover { border-color: rgba(148, 163, 184, 0.35); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.danger { background: var(--err-soft); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+  button.sm { padding: 6px 10px; font-size: 12px; }
+  input[type="text"], input[type="password"] {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 12px; border-radius: 10px; font-size: 13px; outline: none; width: 100%; min-width: 0;
+  }
+  input:focus { border-color: var(--cyan); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  @media (min-width: 820px) {
+    .grid-2 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); }
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; min-width: 0;
+  }
+  .card-title {
+    margin: 0 0 12px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+  }
+  .tab.active { background: var(--primary-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+  .code-box {
+    background: #060a14; border: 1px dashed rgba(56, 189, 248, 0.45);
+    border-radius: 12px; padding: 14px 16px; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0;
+  }
+  .code-val {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 20px; font-weight: 800; letter-spacing: 1px; color: var(--cyan);
+    word-break: break-all;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .qr-panel {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    text-align: center;
+  }
+  .qr-frame { background: #fff; padding: 10px; border-radius: 12px; width: 176px; height: 176px; display: grid; place-items: center; }
+  .qr-frame img { width: 156px; height: 156px; display: block; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .row-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; flex-wrap: wrap;
+  }
+  .row-main { min-width: 160px; flex: 1; }
+  .row-main strong { display: block; font-size: 13.5px; }
+  .row-main span { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  }
+  .switch-row > div { flex: 1; min-width: 0; }
+  .switch-row:last-child { border-bottom: none; }
+  .switch-row span { font-size: 13px; }
+  .switch-row small { display: block; font-size: 11.5px; color: var(--muted); }
+  .toggle { width: 40px; height: 22px; flex-shrink: 0; accent-color: var(--primary); cursor: pointer; }
+  .log-box {
+    max-height: 190px; overflow-y: auto; background: #060a14; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+  }
+  .log-line { padding: 3px 0; border-bottom: 1px solid rgba(148,163,184,0.06); }
+  .log-line .ts { color: #64748b; margin-right: 8px; }
+  .log-line.ok { color: #6ee7b7; }
+  .log-line.warn { color: #fcd34d; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
+    border: 1px solid rgba(56, 189, 248, 0.4); padding: 10px 16px; border-radius: 12px;
+    font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); display: none; z-index: 50;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <!-- Folder with Wi-Fi symbol in center -->
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6.5C3 5.4 3.9 4.5 5 4.5H9.6L11.4 6.5H19C20.1 6.5 21 7.4 21 8.5V17.5C21 18.6 20.1 19.5 19 19.5H5C3.9 19.5 3 18.6 3 17.5V6.5Z" fill="#60A5FA" fill-opacity="0.28" stroke="white" stroke-width="1.5"/>
+          <path d="M8.5 13.2C10.4 11.4 13.6 11.4 15.5 13.2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M10.2 15C11.2 14.1 12.8 14.1 13.8 15" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="12" cy="17" r="1" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="serverName">PasteShared</h1>
+        <small id="serverBind">TLS 1.3 Ativo</small>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="pill ok" id="versionBadge">v0.2.0</span>
+      <button class="sm" id="updateBtn" onclick="checkUpdates()">Buscar Atualizações</button>
+      <button class="sm" onclick="installService()">Auto-Iniciar no Login</button>
+      <button class="sm danger" onclick="shutdownServer()">Desligar Servidor</button>
+    </div>
+  </div>
+
+  <div class="card" id="updateBanner" style="display:none;margin-bottom:16px;border-color:rgba(56,189,248,0.45);">
+    <div class="row-item" style="background:transparent;border:none;padding:0;">
+      <div class="row-main">
+        <strong id="updateTitle">Nova atualização disponível</strong>
+        <span id="updateDesc">---</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="primary sm" id="applyUpdateBtn" onclick="applyUpdate()">Baixar e Atualizar</button>
+        <button class="sm" onclick="document.getElementById('updateBanner').style.display='none'">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Connection Modes & Pairing -->
+    <div class="card">
+      <div class="card-title">
+        <span>Conectar Celular Android</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="pill muted" id="pairCountdown">Válido por 10 min</span>
+          <button class="primary sm" onclick="issuePair()">Gerar Novo Código</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="tabs">
+            <button class="tab active" id="tab-ts" onclick="selectMode('ts')">1. Tailscale (Recomendado)</button>
+            <button class="tab" id="tab-cf" onclick="selectMode('cf')">2. Cloudflare (Sem VPN)</button>
+            <button class="tab" id="tab-lan" onclick="selectMode('lan')">3. Wi-Fi Local</button>
+            <button class="tab" id="tab-ddns" onclick="selectMode('ddns')">4. IP / DDNS</button>
+          </div>
+
+          <div id="pane-ts">
+            <div class="row-item" style="margin-bottom:10px;">
+              <div class="row-main">
+                <strong>Status do Tailscale neste PC</strong>
+                <span id="tsDesc">Verificando...</span>
+              </div>
+              <div id="tsActions"></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin:6px 0;">
+              Funciona em qualquer internet (4G, 5G ou outro Wi-Fi) sem abrir portas no roteador. Digite este código no app Android:
+            </p>
+            <div class="code-box">
+              <span class="code-val" id="tsCode">---</span>
+              <button class="sm" onclick="copyText('tsCode')">Copiar</button>
+            </div>
+          </div>
+
+          <div id="pane-cf" style="display:none;">
+            <div class="row-item" style="margin-bottom:10px;">
+              <div class="row-main">
+                <strong>Túnel Cloudflare (Sem VPN no celular)</strong>
+                <span id="cfDesc">Verificando cloudflared...</span>
+              </div>
+              <div id="cfActions"></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin:6px 0;">
+              Cria um endereço HTTPS temporário da Cloudflare para acessar de qualquer internet mesmo sem Tailscale no celular.
+            </p>
+            <div class="code-box" id="cfSlugBox" style="display:none;">
+              <div>
+                <small style="color:var(--muted);display:block;font-size:11px;">Slug Cloudflare + Código alternativo:</small>
+                <span class="code-val" style="font-size:15px;" id="cfInfo">---</span>
+              </div>
+              <button class="sm" onclick="copyText('cfUrlRaw')">Copiar URL</button>
+            </div>
+            <span id="cfUrlRaw" style="display:none;"></span>
+          </div>
+
+          <div id="pane-lan" style="display:none;">
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">
+              Velocidade máxima quando celular e PC estão no mesmo Wi-Fi:
+            </p>
+            <div id="lanIps" class="mono" style="margin-bottom:8px;"></div>
+            <div class="code-box">
+              <span class="code-val" id="lanCode">---</span>
+              <button class="sm" onclick="copyText('lanCode')">Copiar</button>
+            </div>
+          </div>
+
+          <div id="pane-ddns" style="display:none;">
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">
+              Para acesso direto via IP público ou domínio DDNS (ex: DuckDNS) com porta redirecionada no roteador:
+            </p>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="publicHostInput" placeholder="meu-pc.duckdns.org:8443">
+              <button class="primary sm" onclick="savePublicHost()">Salvar</button>
+            </div>
+            <p class="mono" style="margin-top:10px;">Código alternativo: <strong id="altCodeText" style="color:var(--text);">---</strong></p>
+          </div>
+        </div>
+
+        <div class="qr-panel">
+          <div class="qr-frame">
+            <img id="qrImg" alt="QR Code PasteShared">
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:10px 0 8px;">
+            Ou escaneie este QR Code no app Android (inclui todas as rotas ativas).
+          </p>
+          <button class="sm" onclick="copyUri()">Copiar URI Completa</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Shared Folders -->
+      <div class="card">
+        <div class="card-title">
+          <span>Pastas Compartilhadas</span>
+          <button class="primary sm" onclick="pickAndAddFolder()">+ Escolher Pasta</button>
+        </div>
+        <div class="list" id="rootsList"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <input type="text" id="manualFolderPath" placeholder="Ou cole o caminho da pasta (ex: D:\Arquivos)">
+          <button class="sm" onclick="addManualFolder()">Adicionar</button>
+        </div>
+      </div>
+
+      <!-- Permissions & Security -->
+      <div class="card">
+        <div class="card-title"><span>Permissões e Segurança</span></div>
+        <div class="switch-row">
+          <div><span>Permitir Upload do Android</span><small>Desativado = somente leitura</small></div>
+          <input type="checkbox" class="toggle" id="permUpload" onchange="savePerms()">
+        </div>
+        <div class="switch-row">
+          <div><span>Criar novas pastas (Mkdir)</span><small>Permite criar subpastas pelo celular</small></div>
+          <input type="checkbox" class="toggle" id="permMkdir" onchange="savePerms()">
+        </div>
+        <div class="switch-row">
+          <div><span>Renomear arquivos</span><small>Permite renomear itens remotamente</small></div>
+          <input type="checkbox" class="toggle" id="permRename" onchange="savePerms()">
+        </div>
+        <div class="switch-row">
+          <div><span>Excluir arquivos/pastas</span><small>Recomendado manter desativado</small></div>
+          <input type="checkbox" class="toggle" id="permDelete" onchange="savePerms()">
+        </div>
+        <div class="switch-row">
+          <div><span>Permitir comandos de energia pelo celular</span><small>Habilita Desligar, Suspender e Hibernar remotamente</small></div>
+          <input type="checkbox" class="toggle" id="permPower" onchange="savePerms()">
+        </div>
+        <div class="switch-row">
+          <div><span>Bloquear links simbólicos</span><small>Impede sair das pastas autorizadas</small></div>
+          <input type="checkbox" class="toggle" id="permBlockSym" onchange="savePerms()">
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13px;">PIN extra no pareamento: <strong id="pinStatus">---</strong></span>
+            <button class="sm" id="removePinBtn" onclick="clearPin()" style="display:none;">Remover PIN</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="newPinInput" placeholder="Novo PIN (mín. 6 caracteres)">
+            <button class="sm" onclick="setPin()">Definir PIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Paired Devices -->
+      <div class="card">
+        <div class="card-title"><span>Celulares Pareados</span></div>
+        <div class="list" id="devicesList"></div>
+      </div>
+
+      <!-- Live Activity Log -->
+      <div class="card">
+        <div class="card-title"><span>Registro de Atividade</span></div>
+        <div class="log-box" id="auditLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+const UI_TOKEN = hashParams.get('token') || '';
+let currentState = null;
+let pendingUpdateUrl = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3400);
+}
+
+async function api(path, method = 'GET', body = null) {
+  const opts = {
+    method,
+    headers: { 'X-PasteShared-UI': UI_TOKEN }
+  };
+  if (body !== null) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const resp = await fetch(path, opts);
+  const text = await resp.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : {}; } catch (_) {}
+  if (!resp.ok) {
+    throw new Error((data && data.error) || ('Erro HTTP ' + resp.status));
+  }
+  return data;
+}
+
+function selectMode(mode) {
+  for (const m of ['ts', 'cf', 'lan', 'ddns']) {
+    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+    document.getElementById('pane-' + m).style.display = (m === mode) ? 'block' : 'none';
+  }
+}
+
+async function refreshState() {
+  try {
+    const s = await api('/api/ui/state');
+    currentState = s;
+    document.getElementById('serverName').textContent = 'PasteShared — ' + s.server_name;
+    document.getElementById('serverBind').textContent = 'HTTPS em ' + s.bind_addr + ' • TLS 1.3 + HMAC';
+    document.getElementById('versionBadge').textContent = 'v' + (s.version || '0.2.0');
+    document.getElementById('altCodeText').textContent = s.pairing.alt_code || '---';
+
+    const mins = Math.max(0, Math.ceil((s.pairing.expires_in_secs || 0) / 60));
+    document.getElementById('pairCountdown').textContent = mins > 0 ? ('Expira em ~' + mins + ' min') : 'Expirado';
+
+    document.getElementById('qrImg').src = '/api/ui/qr.svg?token=' + encodeURIComponent(UI_TOKEN) + '&ts=' + encodeURIComponent(s.pairing.uri || '');
+
+    const ts = s.tailscale;
+    const tsActions = document.getElementById('tsActions');
+    if (ts.running && ts.ipv4) {
+      document.getElementById('tsDesc').innerHTML = '<span class="pill ok">Conectado: ' + ts.ipv4 + '</span>';
+      tsActions.innerHTML = '';
+      document.getElementById('tsCode').textContent = s.pairing.tailscale_code || 'Gere um novo código';
+    } else if (ts.installed) {
+      document.getElementById('tsDesc').innerHTML = '<span class="pill warn">Desconectado (' + ts.backend_state + ')</span>';
+      tsActions.innerHTML = '<button class="primary sm" onclick="connectTailscale()">Conectar Tailscale</button>';
+      document.getElementById('tsCode').textContent = 'Conecte o Tailscale acima';
+    } else {
+      document.getElementById('tsDesc').innerHTML = '<span class="pill muted">Não instalado</span>';
+      tsActions.innerHTML = s.is_windows
+        ? '<button class="sm" onclick="installTailscale()">Instalar (WinGet)</button>'
+        : '<span class="mono">curl -fsSL https://tailscale.com/install.sh | sh</span>';
+      document.getElementById('tsCode').textContent = 'Instale o Tailscale para gerar código T-...';
+    }
+
+    const cf = s.cloudflare;
+    const cfActions = document.getElementById('cfActions');
+    const cfBox = document.getElementById('cfSlugBox');
+    if (cf.running && cf.url) {
+      document.getElementById('cfDesc').innerHTML = '<span class="pill ok">Túnel Ativo</span>';
+      cfActions.innerHTML = '<button class="danger sm" onclick="stopCloudflare()">Parar Túnel</button>';
+      cfBox.style.display = 'flex';
+      document.getElementById('cfInfo').textContent = (cf.slug || cf.url) + '  |  Código: ' + (s.pairing.alt_code || '');
+      document.getElementById('cfUrlRaw').textContent = cf.url;
+    } else if (cf.running) {
+      document.getElementById('cfDesc').innerHTML = '<span class="pill warn">Iniciando túnel...</span>';
+      cfActions.innerHTML = '<button class="sm" onclick="stopCloudflare()">Cancelar</button>';
+      cfBox.style.display = 'none';
+    } else if (cf.installed) {
+      document.getElementById('cfDesc').innerHTML = '<span class="pill muted">Pronto para iniciar</span>';
+      cfActions.innerHTML = '<button class="primary sm" onclick="startCloudflare()">Iniciar Túnel Sem VPN</button>';
+      cfBox.style.display = 'none';
+    } else {
+      document.getElementById('cfDesc').innerHTML = '<span class="pill muted">cloudflared não instalado</span>';
+      cfActions.innerHTML = s.is_windows
+        ? '<button class="sm" onclick="installCloudflare()">Instalar (WinGet)</button>'
+        : '<span class="mono">Instale cloudflared na sua distro</span>';
+      cfBox.style.display = 'none';
+    }
+
+    document.getElementById('lanIps').textContent = (s.lan_ips && s.lan_ips.length)
+      ? 'IPs na rede Wi-Fi: ' + s.lan_ips.join(', ')
+      : 'Nenhum IP Wi-Fi local detectado';
+    document.getElementById('lanCode').textContent = s.pairing.lan_code || 'Indisponível';
+
+    const phInput = document.getElementById('publicHostInput');
+    if (document.activeElement !== phInput) {
+      phInput.value = s.public_host || '';
+    }
+
+    const rootsEl = document.getElementById('rootsList');
+    if (!s.roots.length) {
+      rootsEl.innerHTML = '<div class="mono">Nenhuma pasta compartilhada ainda. Clique em "+ Escolher Pasta".</div>';
+    } else {
+      rootsEl.innerHTML = s.roots.map(r => `
+        <div class="row-item">
+          <div class="row-main">
+            <strong>${esc(r.name)} ${r.read_only ? '<span class="pill muted">Somente leitura</span>' : ''}</strong>
+            <span>${esc(r.path)}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="sm" onclick="toggleRootRo('${escAttr(r.id)}', ${!r.read_only})">${r.read_only ? 'Liberar Escrita' : 'Somente Leitura'}</button>
+            <button class="danger sm" onclick="removeRoot('${escAttr(r.id)}')">Remover</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('permUpload').checked = !!s.permissions.allow_upload;
+    document.getElementById('permMkdir').checked = !!s.permissions.allow_mkdir;
+    document.getElementById('permRename').checked = !!s.permissions.allow_rename;
+    document.getElementById('permDelete').checked = !!s.permissions.allow_delete;
+    document.getElementById('permPower').checked = !!s.permissions.allow_power_commands;
+    document.getElementById('permBlockSym').checked = !s.permissions.allow_symlinks;
+
+    document.getElementById('pinStatus').textContent = s.requires_pin ? 'Ativo' : 'Desativado';
+    document.getElementById('removePinBtn').style.display = s.requires_pin ? 'inline-block' : 'none';
+
+    const devEl = document.getElementById('devicesList');
+    if (!s.devices.length) {
+      devEl.innerHTML = '<div class="mono">Nenhum celular pareado ainda.</div>';
+    } else {
+      devEl.innerHTML = s.devices.map(d => `
+        <div class="row-item">
+          <div class="row-main">
+            <strong>${esc(d.name)} <span class="pill ${d.revoked ? 'err' : 'ok'}">${d.revoked ? 'REVOGADO' : 'ATIVO'}</span></strong>
+            <span>Criado: ${esc(d.created_at.slice(0, 16).replace('T', ' '))}</span>
+          </div>
+          <button class="sm ${d.revoked ? '' : 'danger'}" onclick="toggleDevice('${escAttr(d.id)}', ${!d.revoked})">
+            ${d.revoked ? 'Reativar' : 'Revogar'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    const logEl = document.getElementById('auditLog');
+    if (!s.audit_log.length) {
+      logEl.innerHTML = '<div class="mono">Aguardando conexões do aplicativo Android...</div>';
+    } else {
+      logEl.innerHTML = s.audit_log.map(l => `
+        <div class="log-line ${esc(l.level)}"><span class="ts">[${esc(l.timestamp)}]</span>${esc(l.message)}</div>
+      `).join('');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escAttr(s) { return esc(s).replace(/\\/g, '\\\\'); }
+
+function copyText(id) {
+  const txt = document.getElementById(id).textContent.trim();
+  navigator.clipboard.writeText(txt).then(() => showToast('Copiado: ' + txt));
+}
+function copyUri() {
+  if (currentState && currentState.pairing && currentState.pairing.uri) {
+    navigator.clipboard.writeText(currentState.pairing.uri).then(() => showToast('URI de pareamento copiada!'));
+  }
+}
+
+async function checkUpdates() {
+  const btn = document.getElementById('updateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Verificando...';
+  try {
+    const res = await api('/api/ui/update/check', 'GET');
+    if (res.update_available && res.download_url) {
+      pendingUpdateUrl = res.download_url;
+      document.getElementById('updateTitle').textContent = 'Nova versão v' + res.latest_version + ' disponível!';
+      document.getElementById('updateDesc').textContent = 'Versão atual: v' + res.current_version + ' • Arquivo: ' + (res.asset_name || 'executável');
+      document.getElementById('updateBanner').style.display = 'block';
+    } else {
+      showToast('Você já está na versão mais recente (v' + res.current_version + ').');
+    }
+  } catch (e) {
+    showToast(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buscar Atualizações';
+  }
+}
+
+async function applyUpdate() {
+  if (!pendingUpdateUrl) return;
+  const btn = document.getElementById('applyUpdateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Baixando...';
+  try {
+    const res = await api('/api/ui/update/apply', 'POST', { download_url: pendingUpdateUrl });
+    showToast(res.message || 'Atualizando...');
+  } catch (e) {
+    showToast(e.message);
+    btn.disabled = false;
+    btn.textContent = 'Baixar e Atualizar';
+  }
+}
+
+async function issuePair() {
+  try {
+    await api('/api/ui/pair', 'POST', {});
+    showToast('Novo código gerado!');
+    await refreshState();
+  } catch (e) { showToast(e.message); }
+}
+
+async function connectTailscale() {
+  try {
+    showToast('Conectando Tailscale (verifique o navegador se abrir login)...');
+    await api('/api/ui/tailscale/connect', 'POST', {});
+    await issuePair();
+    showToast('Tailscale atualizado!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function installTailscale() {
+  try {
+    showToast('Instalando Tailscale via WinGet... aguarde.');
+    await api('/api/ui/tailscale/install', 'POST', {});
+    await refreshState();
+    showToast('Tailscale instalado!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function startCloudflare() {
+  try {
+    showToast('Iniciando túnel Cloudflare...');
+    await api('/api/ui/cloudflare/start', 'POST', {});
+    await issuePair();
+    showToast('Túnel Cloudflare ativo!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function stopCloudflare() {
+  try {
+    await api('/api/ui/cloudflare/stop', 'POST', {});
+    await issuePair();
+    showToast('Túnel Cloudflare encerrado.');
+  } catch (e) { showToast(e.message); }
+}
+
+async function installCloudflare() {
+  try {
+    showToast('Instalando cloudflared via WinGet... aguarde.');
+    await api('/api/ui/cloudflare/install', 'POST', {});
+    await refreshState();
+    showToast('cloudflared instalado!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function savePublicHost() {
+  try {
+    const val = document.getElementById('publicHostInput').value.trim();
+    await api('/api/ui/permissions', 'POST', { public_host: val });
+    await issuePair();
+    showToast('Host público atualizado!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function pickAndAddFolder() {
+  try {
+    const res = await api('/api/ui/pick-folder', 'POST', {});
+    if (res.cancelled) return;
+    await refreshState();
+    showToast('Pasta adicionada!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function addManualFolder() {
+  const path = document.getElementById('manualFolderPath').value.trim();
+  if (!path) return;
+  try {
+    await api('/api/ui/roots/add', 'POST', { path });
+    document.getElementById('manualFolderPath').value = '';
+    await refreshState();
+    showToast('Pasta adicionada!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function removeRoot(id) {
+  try {
+    await api('/api/ui/roots/remove', 'POST', { id });
+    await refreshState();
+    showToast('Pasta removida.');
+  } catch (e) { showToast(e.message); }
+}
+
+async function toggleRootRo(id, readOnly) {
+  try {
+    await api('/api/ui/roots/toggle-ro', 'POST', { id, read_only: readOnly });
+    await refreshState();
+  } catch (e) { showToast(e.message); }
+}
+
+async function savePerms() {
+  try {
+    await api('/api/ui/permissions', 'POST', {
+      allow_upload: document.getElementById('permUpload').checked,
+      allow_mkdir: document.getElementById('permMkdir').checked,
+      allow_rename: document.getElementById('permRename').checked,
+      allow_delete: document.getElementById('permDelete').checked,
+      allow_power_commands: document.getElementById('permPower').checked,
+      allow_symlinks: !document.getElementById('permBlockSym').checked
+    });
+    showToast('Permissões salvas!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function setPin() {
+  const pin = document.getElementById('newPinInput').value;
+  if (pin.length < 6) { showToast('PIN deve ter pelo menos 6 caracteres.'); return; }
+  try {
+    await api('/api/ui/permissions', 'POST', { new_pin: pin });
+    document.getElementById('newPinInput').value = '';
+    await refreshState();
+    showToast('PIN definido com Argon2id!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function clearPin() {
+  try {
+    await api('/api/ui/permissions', 'POST', { clear_pin: true });
+    await refreshState();
+    showToast('PIN extra removido.');
+  } catch (e) { showToast(e.message); }
+}
+
+async function toggleDevice(id, revoked) {
+  try {
+    await api('/api/ui/devices/revoke', 'POST', { id, revoked });
+    await refreshState();
+    showToast(revoked ? 'Acesso do celular revogado!' : 'Celular reativado!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function installService() {
+  try {
+    const res = await api('/api/ui/service/install', 'POST', {});
+    showToast(res.message || 'Inicialização automática configurada!');
+  } catch (e) { showToast(e.message); }
+}
+
+async function shutdownServer() {
+  try {
+    await api('/api/ui/shutdown', 'POST', {});
+  } catch (_) {}
+}
+
+refreshState();
+setInterval(refreshState, 2500);
+</script>
+</body>
+</html>
